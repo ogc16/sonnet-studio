@@ -1,0 +1,33 @@
+{
+  "title": "MIDNIGHT DRIVE",
+  "subtitle": "A Neon Odyssey",
+  "style": "synthwave",
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "music": true,
+  "shots": [
+    {
+      "scene": "title",
+      "text": "MIDNIGHT DRIVE",
+      "caption": "A Neon Odyssey",
+      "duration": 2.8
+    },
+    {
+      "scene": "horizon",
+      "text": "CHASE THE LIGHT",
+      "duration": 3.6
+    },
+    {
+      "scene": "speed",
+      "caption": "NO SPEED LIMIT",
+      "duration": 3.8
+    },
+    {
+      "scene": "outro",
+      "text": "SONNET STUDIO",
+      "caption": "MADE LOCALLY",
+      "duration": 2.2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Rendered clips, posters, stills, and history database
+output/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local secrets and environment
+.env
+.env.local
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

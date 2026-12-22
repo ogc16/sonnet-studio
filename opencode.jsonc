@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Project defaults: the local llama.cpp model and the "sonnet" director agent.
+  "model": "local/sonnet-4b",
+  "default_agent": "sonnet",
+  "providers": {
+    "local": {
+      "name": "Sonnet Local (llama.cpp)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        // llama-server started by .\start-local-llm.ps1 with --alias sonnet-local
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "sonnet-4b": {
+          "name": "Sonnet Local 4B (Qwen3-4B-Instruct-2507)",
+          "modelID": "sonnet-local",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          }
+        }
+      }
+    }
+  }
+}
