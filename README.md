@@ -35,6 +35,28 @@ needs a CUDA GPU with 8–16+ GB VRAM and many GB of weights; this PC has neithe
 The local LLM is the **director**: it reads your idea, picks style / title /
 subtitle / shots, and runs the renderer (or writes a storyboard plan JSON).
 
+## Sample output (files in `output/`)
+
+Procedural motion-graphics poster (`output/midnight-drive.jpg`):
+
+![Midnight Drive procedural poster](output/midnight-drive.jpg)
+
+Real-photo mode poster (`output/frame-lock-real.jpg`):
+
+![Frame Lock real poster](output/frame-lock-real.jpg)
+
+Locked keyframes (Open-Higgsfield-style start/end frame chain; `shot1.end_frame == shot2.start_frame`):
+
+| Shot 1 locked keyframe (`start_frame` / anchor) | Shot 2 locked keyframe (`end_frame` / next start) |
+| --- | --- |
+| ![Frame Lock real keyframe 1](output/_stills/frame-lock/frame-lock_real_01.png) | ![Frame Lock real keyframe 2](output/_stills/frame-lock/frame-lock_real_02.png) |
+
+Real-photo clip (`output/frame-lock-real.mp4`, 640x384, 12 fps, anchor consistency, seeds 42/143):
+
+<video src="output/frame-lock-real.mp4" controls width="720">
+  <a href="output/frame-lock-real.mp4">Download/play frame-lock-real.mp4</a>
+</video>
+
 ## Real-photo mode (local AI stills + camera motion)
 
 This is the "photorealistic-ish" option: it generates still images locally with
@@ -1323,7 +1345,7 @@ Everything runs on one Windows PC. No cloud APIs, no paid services; the LLM bind
 flowchart TB
     subgraph Host["Local Windows host (16 GB RAM, i5-8365U CPU, no CUDA GPU)"]
         subgraph Loopback["127.0.0.1:8080 (loopback only)"]
-            LLMS["llama-server.exe<br/>%LOCALAPPDATA%\sonnet-studio\llama.cpp<br/>alias sonnet-local / 32k ctx / -t 6"]
+            LLMS["llama-server.exe<br/>LOCALAPPDATA\sonnet-studio\llama.cpp<br/>alias sonnet-local / 32k ctx / -t 6"]
         end
         subgraph OpenCode["OpenCode v2 process"]
             OCC["opencode.jsonc<br/>provider local → sonnet-4b"]
@@ -1337,7 +1359,7 @@ flowchart TB
         end
         subgraph Disk["Local filesystem"]
             APP["sonnet-studio\<br/>studio/, plans/, output/"]
-            EXT["%LOCALAPPDATA%\sonnet-studio\<br/>models/, llama.cpp/, sd.cpp/, models-sd/"]
+            EXT["LOCALAPPDATA\sonnet-studio\<br/>models/, llama.cpp/, sd.cpp/, models-sd/"]
             OH2["C:\Users\user\OneDrive\Desktop\pr\Open-Higgsfield\<br/>engine-prebuilt/, models/ (optional)"]
         end
     end
@@ -1667,7 +1689,7 @@ sequenceDiagram
     CLI->>RR: RealRenderer(plan) preloads start + end images
     CLI->>FF: stream frames (single worker)
     loop each frame
-        RR->>RR: Ken Burns on start_frame; ease toward end_frame after 65%
+        RR->>RR: Ken Burns on start_frame; ease toward end_frame after 65 pct progress
         RR->>RR: caption + 0.45s crossfade + 0.6s fade + grade
         RR-->>FF: RGB24 bytes
     end
@@ -1809,7 +1831,7 @@ flowchart LR
     TL --> Active["active shot i<br/>local_t = t - starts[i]"]
     Active --> Dispatch{"renderer_cls"}
     Dispatch -->|Renderer| Proc["_scene_&lt;scene&gt;(shot, u, local_t, i)<br/>+ _apply_text()"]
-    Dispatch -->|RealRenderer| Ken["_ken_burns(start_frame)<br/>+ end_frame blend after 65%<br/>+ _draw_caption()"]
+    Dispatch -->|RealRenderer| Ken["_ken_burns(start_frame)<br/>+ end_frame blend after 65 pct<br/>+ _draw_caption()"]
     Proc --> XF["crossfade with shot i-1<br/>if local_t &lt; 0.45s"]
     Ken --> XF
     XF --> Polish["vignette · grain · fade in/out"]
@@ -1820,7 +1842,7 @@ flowchart LR
     Sound["audio.py music.wav<br/>44.1 kHz stereo"] -->|second input| Pipe
     Pipe --> Enc["libx264 crf=18<br/>yuv420p high faststart<br/>AAC 160k -shortest"]
     Enc --> MP4["output/&lt;slug&gt;.mp4"]
-    RGB --> Poster["frame ≈ 42% → render_poster()"]
+    RGB --> Poster["frame ≈ 42 pct → render_poster()"]
     Poster --> JPG["output/&lt;slug&gt;.jpg"]
 ```
 
