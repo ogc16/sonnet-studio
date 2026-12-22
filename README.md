@@ -18,6 +18,8 @@ Both documents are **included in full below** ([Technical Reference](#technical-
 | [Technical Reference](#technical-reference) · [docs/TECHNICAL_REFERENCE.md](docs/TECHNICAL_REFERENCE.md) | Full CLI/API/schema reference, timeline math, rendering/audio/FFmpeg internals, shot-consistency algorithm, Open-Higgsfield/Docker env wiring, history library, agent config, performance, verification recipes, troubleshooting |
 | [UML Diagrams](#uml-diagrams) · [docs/UML.md](docs/UML.md) | System context, deployment, Docker deployment, component, class, CLI flow, sequence, state, ER, and data-flow diagrams (Mermaid) |
 
+Contributions welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Licensed under [MIT](LICENSE).
+
 ## What it actually makes (read this first)
 
 The renderer produces **AI-directed procedural motion-graphics clips**: animated
