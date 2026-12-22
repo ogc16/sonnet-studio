@@ -384,31 +384,32 @@ sequenceDiagram
 
     User->>CLI: --real --real-consistency anchor --real-anchor-strength 0.35
     CLI->>Bridge: find_sd_cli() / find_sd_model()
-    Bridge-->>CLI: resolved engine + GGUF model (sonnet-studio or Open-Higgsfield)
-    CLI->>CLI: compose_real_plan(): title + N real shots + outro, exact prompts, seeds
-    loop i = 1 .. N shots
-        CLI->>CLI: lock keyframe path output/_stills/<slug>/<slug>_real_0i.png
-        CLI->>CLI: seed = base_seed (+101*(i-1) unless consistency=locked)
-        alt i > 1 and consistency in (anchor, locked)
-            CLI->>SD: -m model -p prompt -n negative -W -H --steps --cfg-scale -s seed -i prev_keyframe --strength 0.35 -o keyframe_i.png
-        else i == 1 or consistency == varied
-            CLI->>SD: -m model -p prompt -n negative -W -H --steps --cfg-scale -s seed -o keyframe_i.png
+    Bridge-->>CLI: resolved engine + GGUF model
+    CLI->>CLI: compose_real_plan() with title, shots, outro, seeds
+    loop Shot i = 1..N
+        CLI->>CLI: lock keyframe path under output/_stills/
+        CLI->>CLI: compute seed from base_seed and consistency
+        alt Chained img2img (i > 1 and anchor/locked)
+            CLI->>SD: -m model -p prompt -i prev_keyframe --strength 0.35 -o keyframe_i.png
+        else Text-to-image (i == 1 or varied)
+            CLI->>SD: -m model -p prompt -n negative -W W -H H -s seed -o keyframe_i.png
         end
         SD-->>CLI: PNG locked keyframe
-        CLI->>CLI: assign start_frame, end_frame, anchor_frame,<br/>start_image_url, end_image_url, input_references
+        CLI->>CLI: assign start_frame, end_frame, input_references
     end
-    CLI->>CLI: chain: shot[i].end_frame = shot[i+1].start_frame = keyframe[i+1]
-    CLI->>RR: RealRenderer(plan) preloads start + end images
-    CLI->>FF: stream frames (single worker)
-    loop each frame
-        RR->>RR: Ken Burns on start_frame; ease toward end_frame after 65 pct progress
-        RR->>RR: caption + 0.45s crossfade + 0.6s fade + grade
+    CLI->>CLI: chain shot[i].end_frame == shot[i+1].start_frame
+    CLI->>RR: RealRenderer(plan) preloads start and end images
+    CLI->>FF: open rawvideo stdin pipe (workers = 1)
+    loop Each frame
+        RR->>RR: Ken Burns on start_frame
+        Note over RR: After 65 percent progress, ease toward end_frame
+        RR->>RR: caption, 0.45s crossfade, 0.6s fade, grade
         RR-->>FF: RGB24 bytes
     end
-    FF-->>CLI: output/<slug>-real.mp4
-    CLI->>Hist: append_run(record with exact prompt, seed, frame roles, model, cli)
-    Hist-->>CLI: output/history/<run_id>.json + runs.jsonl
-    CLI-->>User: OK + History path
+    FF-->>CLI: output/slug-real.mp4
+    CLI->>Hist: append_run(record)
+    Hist-->>CLI: output/history/run_id.json and runs.jsonl
+    CLI-->>User: OK and History path
 ```
 
 ## 8. Sequence: History Search and Gallery
@@ -543,7 +544,7 @@ flowchart LR
     TL --> Active["active shot i<br/>local_t = t - starts[i]"]
     Active --> Dispatch{"renderer_cls"}
     Dispatch -->|Renderer| Proc["_scene_&lt;scene&gt;(shot, u, local_t, i)<br/>+ _apply_text()"]
-    Dispatch -->|RealRenderer| Ken["_ken_burns(start_frame)<br/>+ end_frame blend after 65 pct<br/>+ _draw_caption()"]
+    Dispatch -->|RealRenderer| Ken["_ken_burns(start_frame)<br/>+ end_frame blend after progress 0.65<br/>+ _draw_caption()"]
     Proc --> XF["crossfade with shot i-1<br/>if local_t &lt; 0.45s"]
     Ken --> XF
     XF --> Polish["vignette · grain · fade in/out"]
